@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STARKOPF · 스타코프 의뢰 접수소</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="STARKOPF">
+</head>
+<body>
+  <header class="top">
+    <div class="top-row">
+      <a href="#/" class="brand" id="brand"></a>
+      <div id="who"></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </header>
+
+  <main id="app"></main>
+
+  <footer class="foot">
+    본 사이트는 자캐 웹 커뮤니티 '레니테오(reniteo)' 세계관 내 용병단 스타코프의 가상 의뢰 접수용 확장 웹앱입니다. 모든 의뢰와 인물은 가상입니다.
+  </footer>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <button id="installBtn" class="btn install" hidden>앱 설치</button>
+  <script type="module" src="js/app.js"></script>
+  <script src="js/install.js"></script>
+</body>
+</html>
