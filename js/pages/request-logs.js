@@ -3,6 +3,7 @@ import { db, doc, addDoc, collection, updateDoc, deleteDoc, serverTimestamp } fr
 import { state } from "../state.js";
 import { busy, toast } from "../ui.js";
 import { makeLogSlices, previewUrl } from "../images.js";
+import { notify } from "../notify.js";
 
 const MAX_FILES = 20;
 
@@ -82,6 +83,8 @@ export function drawUploader(box, req, logs, reload) {
     const patch = { logCount: total };
     if (first) Object.assign(patch, { status: 'done', doneAt: serverTimestamp() });
     await updateDoc(doc(db, 'requests', req.id), patch);
+    if (first) await notify({ charId: req.clientCharId, owner: req.clientOwner }, 'done',
+      `[${req.title}] 의뢰완료! ${req.assigneeName} 단원이 결과물(역극 로그 ${files.length}장)을 제출했어요.`, req.id);
     toast(first ? '의뢰완료! 결과물이 등록됐어요.' : '로그를 추가했어요.');
     reload();
   });

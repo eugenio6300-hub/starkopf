@@ -2,6 +2,7 @@
 import { db, getAll, addDoc, collection, query, where, serverTimestamp } from "../firebase.js";
 import { state } from "../state.js";
 import { esc, byRole, busy, toast, $ } from "../ui.js";
+import { notify } from "../notify.js";
 
 export default async function newRequest(app, { params }) {
   const stars = (await getAll(query(collection(db, 'characters'), where('star', '==', 'approved')))).sort(byRole);
@@ -29,9 +30,10 @@ export default async function newRequest(app, { params }) {
   $('#f').onsubmit = e => {
     e.preventDefault();
     const target = stars.find(c => c.id === $('#to').value) || null;
+    const title = $('#tt').value.trim();
     busy($('#f button'), async () => {
       const ref = await addDoc(collection(db, 'requests'), {
-        title: $('#tt').value.trim(),
+        title,
         body: $('#bd').value.trim(),
         reward: $('#rw').value.trim(),
         clientCharId: state.char.id,
@@ -46,6 +48,7 @@ export default async function newRequest(app, { params }) {
         logCount: 0,
         createdAt: serverTimestamp()
       });
+      if (target) await notify({ charId: target.id, owner: target.ownerUid }, 'direct', `${state.char.name}님이 지정의뢰를 보냈어요: [${title}]`, ref.id);
       toast('의뢰를 등록했어요.');
       location.hash = `#/req/${ref.id}`;
     });

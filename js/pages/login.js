@@ -6,6 +6,7 @@ import {
 import { state, loadMyChars, useChar } from "../state.js";
 import { esc, ava, charTags, toast, busy, errMsg, $ } from "../ui.js";
 import { redrawHeader } from "../app.js";
+import { unreadFor } from "../notify.js";
 
 export default async function login(app) {
   if (!state.user) return drawLogin(app);
@@ -79,7 +80,7 @@ function drawChars(app) {
   list.innerHTML = state.chars.length ? state.chars.map(c => `
     <button class="card" data-id="${c.id}" style="flex-direction:row;align-items:center;gap:14px;text-align:left;color:#fff;cursor:pointer;${state.char?.id === c.id ? 'border-color:var(--red)' : ''}">
       ${ava(c)}
-      <span style="flex:1;min-width:0"><strong style="display:block;font-size:17px">${esc(c.name)}</strong><span class="mute small">${state.char?.id === c.id ? '사용 중' : '눌러서 입장'}</span></span>
+      <span style="flex:1;min-width:0"><strong style="display:block;font-size:17px">${esc(c.name)}</strong><span class="mute small">${state.char?.id === c.id ? '사용 중' : '눌러서 입장'}${unreadFor(c.id) ? ` · <span style="color:var(--red-hi)">새 알림 ${unreadFor(c.id)}</span>` : ''}</span></span>
       <span>${charTags(c)}</span>
     </button>`).join('') : '<div class="empty">아직 캐릭터가 없어요. 아래에서 만들어주세요.</div>';
 

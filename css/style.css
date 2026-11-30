@@ -122,6 +122,16 @@ textarea.inp { resize: vertical; min-height: 120px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #fff; color: var(--bg);
   padding: 12px 20px; font-weight: 700; z-index: 50; max-width: calc(100% - 32px); }
 
+/* ----- 알림 ----- */
+.bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--sub); }
+.bell.on, .bell:hover { color: #fff; }
+.badge { display: inline-block; min-width: 18px; padding: 0 5px; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; background: var(--red); color: #fff; border-radius: 9px; }
+.bell .badge { position: absolute; top: 4px; right: 2px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red-hi); }
+.note { flex-direction: row; align-items: flex-start; gap: 14px; text-align: left; color: #fff; cursor: pointer; font-size: 15px; }
+.note.new { border-left: 3px solid var(--red); background: #160a0d; }
+.note-ico { flex: 0 0 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line2); color: var(--red-hi); font-size: 13px; }
+
 /* ----- 앱 설치 버튼 ----- */
 .install { position: fixed; right: 16px; bottom: 16px; z-index: 40; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
 .install[hidden] { display: none; }

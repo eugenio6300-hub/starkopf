@@ -5,7 +5,8 @@ export const state = {
   user: null,       // Firebase 로그인 계정
   account: null,    // users/{uid} 문서 (isAdmin 포함)
   chars: [],        // 내 캐릭터 목록
-  char: null        // 지금 사용 중인 캐릭터
+  char: null,      // 지금 사용 중인 캐릭터
+  notes: []        // 내 계정으로 온 알림 (모든 캐릭터)
 };
 
 const KEY = uid => `starkopf_char_${uid}`;

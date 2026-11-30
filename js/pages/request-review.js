@@ -1,6 +1,7 @@
 // 완료된 의뢰의 단원 리뷰 (의뢰자가 작성 → 담당 단원 프로필에 표시)
 import { db, doc, setDoc, deleteDoc, serverTimestamp } from "../firebase.js";
 import { esc, starText, fmtDate, busy, toast } from "../ui.js";
+import { notify } from "../notify.js";
 
 export function drawReview(box, req, review, iAmClient, reload) {
   if (review) {
@@ -48,6 +49,8 @@ export function drawReview(box, req, review, iAmClient, reload) {
         clientCharId: req.clientCharId, clientName: req.clientName, clientOwner: req.clientOwner,
         rating, text: box.querySelector('#rvText').value.trim(), createdAt: serverTimestamp()
       });
+      await notify({ charId: req.assigneeCharId, owner: req.assigneeOwner }, 'review',
+        `${req.clientName}님이 [${req.title}]에 리뷰를 남겼어요. ${'★'.repeat(rating)}`, req.id);
       toast('리뷰를 남겼어요.');
       reload();
     });

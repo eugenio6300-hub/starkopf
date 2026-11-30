@@ -2,6 +2,7 @@
 import { auth, onAuthStateChanged, getOne, db, doc, setDoc, serverTimestamp } from "./firebase.js";
 import { state, loadMyChars, isAdmin } from "./state.js";
 import { $, logo, ava, esc } from "./ui.js";
+import { startNotes, stopNotes, unreadFor } from "./notify.js";
 
 import home from "./pages/home.js";
 import login from "./pages/login.js";
@@ -12,6 +13,7 @@ import members from "./pages/members.js";
 import profile from "./pages/profile.js";
 import editProfile from "./pages/edit-profile.js";
 import admin from "./pages/admin.js";
+import notes from "./pages/notes.js";
 
 // 주소 → 화면.  need: 'char' = 캐릭터 선택 필요, 'admin' = 관리자만
 const routes = {
@@ -23,7 +25,8 @@ const routes = {
   'members': { page: members, need: 'char' },
   'char': { page: profile, need: 'char' },
   'edit': { page: editProfile, need: 'char' },
-  'admin': { page: admin, need: 'admin' }
+  'admin': { page: admin, need: 'admin' },
+  'notes': { page: notes, need: 'char' }
 };
 
 let ready = false;
@@ -46,7 +49,17 @@ function drawHeader(name) {
   const who = $('#who');
   if (!state.user) who.innerHTML = `<a class="btn ghost sm" href="#/login">로그인</a>`;
   else if (!state.char) who.innerHTML = `<a class="btn sm" href="#/login">캐릭터 선택</a>`;
-  else who.innerHTML = `<a class="who" href="#/login" title="캐릭터 전환">${ava(state.char, 's')}<span class="name">${esc(state.char.name)}</span><span class="mute small">전환</span></a>`;
+  else {
+    const n = unreadFor(state.char.id);
+    const other = state.chars.some(c => c.id !== state.char.id && unreadFor(c.id) > 0);
+    who.innerHTML = `<div class="row" style="flex-wrap:nowrap;gap:6px">
+      <a class="bell ${name === 'notes' ? 'on' : ''}" href="#/notes" aria-label="알림${n ? ` ${n}개` : ''}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        ${n ? `<span class="badge">${n > 99 ? '99+' : n}</span>` : ''}
+      </a>
+      <a class="who" href="#/login" title="캐릭터 전환">${ava(state.char, 's')}<span class="name">${esc(state.char.name)}</span>${other ? '<span class="dot" title="다른 캐릭터에 새 알림"></span>' : ''}<span class="mute small">전환</span></a>
+    </div>`;
+  }
 }
 
 export async function render() {
@@ -84,8 +97,16 @@ onAuthStateChanged(auth, async user => {
     }
   }
   await loadMyChars();
+  if (user) startNotes(onNotes); else stopNotes();
   ready = true;
   render();
 });
 
 window.addEventListener('hashchange', render);
+
+// 알림이 새로 오거나 읽음 처리되면 종 아이콘(과 알림함 화면) 다시 그리기
+function onNotes() {
+  if (!ready) return;
+  const { name } = parseHash();
+  if (name === 'notes') render(); else redrawHeader();
+}

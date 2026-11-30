@@ -4,6 +4,7 @@ import { state, isAdmin, isStar } from "../state.js";
 import { esc, statusTag, fmtDate, busy, toast, $ } from "../ui.js";
 import { drawLogs, drawUploader } from "./request-logs.js";
 import { drawReview } from "./request-review.js";
+import { notify } from "../notify.js";
 
 export default async function request(app, { id }) {
   const req = await getOne('requests', id);
@@ -53,6 +54,7 @@ export default async function request(app, { id }) {
   };
   const note = t => act.insertAdjacentHTML('beforeend', `<p class="mute small" style="margin:0">${t}</p>`);
   const reload = () => request(app, { id });
+  const client = { charId: req.clientCharId, owner: req.clientOwner };
 
   if (req.status === 'open') {
     const canTake = isStar(me) && me.id !== req.clientCharId && (!req.targetCharId || req.targetCharId === me.id);
@@ -61,6 +63,7 @@ export default async function request(app, { id }) {
         await updateDoc(doc(db, 'requests', id), {
           status: 'accepted', assigneeCharId: me.id, assigneeName: me.name, assigneeOwner: uid, acceptedAt: serverTimestamp()
         });
+        await notify(client, 'accepted', `[${req.title}] ${me.name} 단원이 의뢰를 수락했어요.`, id);
         toast('의뢰를 수락했어요. 수행 후 역극 로그를 첨부해주세요.'); reload();
       });
     }
@@ -68,6 +71,7 @@ export default async function request(app, { id }) {
       btn('지정의뢰 거절', 'ghost', async () => {
         if (!confirm('이 지정의뢰를 거절할까요?')) return;
         await updateDoc(doc(db, 'requests', id), { status: 'declined', declinedAt: serverTimestamp() });
+        await notify(client, 'declined', `[${req.title}] ${me.name} 단원이 지정의뢰를 거절했어요.`, id);
         reload();
       });
     }

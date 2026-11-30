@@ -2,6 +2,7 @@
 import { db, getAll, collection, doc, updateDoc, deleteDoc } from "../firebase.js";
 import { loadMyChars } from "../state.js";
 import { esc, ROLES, byRole, charTags, busy, toast } from "../ui.js";
+import { notify } from "../notify.js";
 
 const MENU = [['approve', '단원 등록 승인'], ['roles', '직책 부여'], ['chars', '전체 캐릭터'], ['users', '계정']];
 
@@ -22,8 +23,11 @@ export default async function admin(app, { params }) {
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { tab = b.dataset.m; reload(); });
 
   const body = app.querySelector('#body');
-  const set = (id, data, msg) => async () => {
+  // 캐릭터 정보 바꾸고, 그 캐릭터에게 알림 보내기
+  const set = (id, data, msg, type, text) => async () => {
     await updateDoc(doc(db, 'characters', id), data);
+    const c = chars.find(x => x.id === id);
+    if (c && type) await notify({ charId: c.id, owner: c.ownerUid }, type, text);
     await loadMyChars();
     toast(msg); reload();
   };
@@ -34,8 +38,8 @@ export default async function admin(app, { params }) {
         <span><strong>${esc(c.name)}</strong> <span class="mute small">· ${esc(email(c.ownerUid))}</span></span>
         <span class="row"><button class="btn sm" data-ok="${c.id}">승인</button><button class="btn ghost sm" data-no="${c.id}">거절</button></span>
       </div>`).join('')}</div>` : '<div class="empty">승인 대기 중인 캐릭터가 없어요.</div>';
-    body.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => busy(b, set(b.dataset.ok, { star: 'approved' }, '승인했어요.')));
-    body.querySelectorAll('[data-no]').forEach(b => b.onclick = () => busy(b, set(b.dataset.no, { star: 'none', role: '' }, '거절했어요.')));
+    body.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => busy(b, set(b.dataset.ok, { star: 'approved' }, '승인했어요.', 'approved', '스타코프 단원 등록이 승인됐어요. 이제 의뢰를 수락할 수 있어요.')));
+    body.querySelectorAll('[data-no]').forEach(b => b.onclick = () => busy(b, set(b.dataset.no, { star: 'none', role: '' }, '거절했어요.', 'rejected', '스타코프 단원 등록 신청이 거절됐어요.')));
   }
 
   if (tab === 'roles') {
@@ -47,7 +51,7 @@ export default async function admin(app, { params }) {
       </select></td><td><button class="btn white sm" data-role="${c.id}">적용</button></td></tr>`)) : '<div class="empty">승인된 단원이 없어요.</div>';
     body.querySelectorAll('[data-role]').forEach(b => b.onclick = () => {
       const role = body.querySelector(`[data-sel="${b.dataset.role}"]`).value;
-      busy(b, set(b.dataset.role, { role }, '직책을 적용했어요.'));
+      busy(b, set(b.dataset.role, { role }, '직책을 적용했어요.', 'role', role ? `직책이 '${role}'(으)로 정해졌어요.` : '직책이 해제됐어요.'));
     });
   }
 
@@ -57,7 +61,7 @@ export default async function admin(app, { params }) {
       <td>${charTags(c)}</td>
       <td class="row">${c.star === 'approved' ? `<button class="btn ghost sm" data-off="${c.id}">단원 해제</button>` : ''}
       <button class="btn ghost sm" data-del="${c.id}">삭제</button></td></tr>`));
-    body.querySelectorAll('[data-off]').forEach(b => b.onclick = () => busy(b, set(b.dataset.off, { star: 'none', role: '' }, '단원에서 해제했어요.')));
+    body.querySelectorAll('[data-off]').forEach(b => b.onclick = () => busy(b, set(b.dataset.off, { star: 'none', role: '' }, '단원에서 해제했어요.', 'rejected', '스타코프 단원에서 해제됐어요.')));
     body.querySelectorAll('[data-del]').forEach(b => b.onclick = () => busy(b, async () => {
       if (!confirm('이 캐릭터를 삭제할까요?')) return;
       await deleteDoc(doc(db, 'characters', b.dataset.del));
